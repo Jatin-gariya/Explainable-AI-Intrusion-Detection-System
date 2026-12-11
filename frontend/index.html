@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel — Network Intrusion Detection</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>Sentinel</strong><small>NIDS Console</small></div></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+      <button class="nav-item" data-view="analyze"><span>◉</span> Analyze Traffic</button>
+      <button class="nav-item" data-view="alerts"><span>△</span> Alerts <b id="alertNavCount">0</b></button>
+      <button class="nav-item" data-view="model"><span>◆</span> Model Monitor</button>
+    </nav>
+    <div class="sidebar-status"><span class="pulse"></span><div><small>System Status</small><strong id="systemStatus">Checking...</strong></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow">SECURITY OPERATIONS</p><h1 id="pageTitle">Threat Overview</h1></div>
+      <div class="header-actions"><span id="clock"></span><button id="themeButton" class="icon-button" title="Toggle theme">◐</button></div>
+    </header>
+
+    <section id="overviewView" class="view active">
+      <div class="metrics-grid">
+        <article class="metric-card"><div class="metric-icon blue">◎</div><div><small>Active Alerts</small><strong id="activeAlerts">0</strong><span>Current session</span></div></article>
+        <article class="metric-card"><div class="metric-icon purple">◇</div><div><small>Model Status</small><strong id="modelStatus">—</strong><span>Hybrid ensemble</span></div></article>
+        <article class="metric-card"><div class="metric-icon green">✓</div><div><small>Accuracy</small><strong id="accuracy">—</strong><span>Synthetic validation</span></div></article>
+        <article class="metric-card"><div class="metric-icon orange">⌁</div><div><small>Detection F1</small><strong id="f1">—</strong><span>Synthetic validation</span></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel traffic-panel">
+          <div class="panel-header"><div><p class="eyebrow">LIVE INSIGHT</p><h2>Recent Detections</h2></div><span class="live-badge"><i></i> Live</span></div>
+          <div id="trafficChart" class="traffic-chart"><div class="empty-state">Run traffic analysis to populate this chart</div></div>
+        </article>
+        <article class="panel severity-panel">
+          <div class="panel-header"><div><p class="eyebrow">DISTRIBUTION</p><h2>Alert Severity</h2></div></div>
+          <div class="donut-wrap"><div id="severityDonut" class="donut"><div><strong id="severityTotal">0</strong><small>Alerts</small></div></div></div>
+          <div class="legend"><span><i class="critical"></i>Critical <b id="criticalCount">0</b></span><span><i class="high"></i>High <b id="highCount">0</b></span><span><i class="medium"></i>Medium <b id="mediumCount">0</b></span><span><i class="low"></i>Low <b id="lowCount">0</b></span></div>
+        </article>
+      </div>
+
+      <article class="panel recent-panel">
+        <div class="panel-header"><div><p class="eyebrow">ACTIVITY</p><h2>Recent Alerts</h2></div><button class="text-button" data-view="alerts">View all →</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Status</th><th>Confidence</th><th>Severity</th></tr></thead><tbody id="recentAlerts"><tr><td colspan="4" class="empty-row">No alerts in this session</td></tr></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="analyzeView" class="view">
+      <div class="analysis-layout">
+        <article class="panel analyze-form"><div class="panel-header"><div><p class="eyebrow">MANUAL INSPECTION</p><h2>Analyze Network Flow</h2></div></div>
+          <form id="flowForm">
+            <div class="form-grid">
+              <label>Duration<input name="duration" type="number" min="0" step="0.01" value="1.2" required></label>
+              <label>Packet Count<input name="packet_count" type="number" min="0" value="26" required></label>
+              <label>Byte Count<input name="byte_count" type="number" min="0" value="48000" required></label>
+              <label>SYN Count<input name="syn_count" type="number" min="0" value="3" required></label>
+              <label>ACK Count<input name="ack_count" type="number" min="0" value="15" required></label>
+              <label>FIN Count<input name="fin_count" type="number" min="0" value="2" required></label>
+              <label>RST Count<input name="rst_count" type="number" min="0" value="1" required></label>
+              <label>Unique Ports<input name="unique_ports" type="number" min="0" value="3" required></label>
+              <label>Flow Rate<input name="flow_rate" type="number" min="0" step="0.01" value="22" required></label>
+              <label>Byte Rate<input name="byte_rate" type="number" min="0" step="0.01" value="8000" required></label>
+            </div>
+            <div class="threshold-row"><label>Detection threshold <strong id="thresholdValue">50%</strong><input id="threshold" type="range" min="10" max="90" value="50"></label></div>
+            <button class="primary-button" type="submit">Analyze Flow <span>→</span></button>
+          </form>
+        </article>
+
+        <aside class="panel result-panel"><p class="eyebrow">CLASSIFICATION RESULT</p><h2>Detection Output</h2>
+          <div id="resultPlaceholder" class="result-placeholder"><div class="scan-circle">◎</div><p>Submit a network flow to begin analysis</p></div>
+          <div id="analysisResult" class="analysis-result hidden"><div id="resultIcon" class="result-icon">✓</div><small>Prediction</small><h3 id="resultTitle">Benign Flow</h3><div class="confidence-ring" id="confidenceRing"><strong id="confidenceValue">0%</strong><small>confidence</small></div><div class="result-meta"><span>Severity <b id="resultSeverity">Low</b></span><span>Timestamp <b id="resultTime">—</b></span></div></div>
+        </aside>
+      </div>
+
+      <article class="panel replay-panel"><div class="panel-header"><div><p class="eyebrow">BATCH MODE</p><h2>CSV Traffic Replay</h2></div></div><div class="replay-controls"><label class="file-drop">Choose CSV<input id="csvFile" type="file" accept=".csv,text/csv"></label><span id="csvName">No file selected</span><button id="replayButton" class="secondary-button" disabled>Replay Traffic</button></div><div id="replayProgress" class="replay-progress hidden"><div><span id="replayStatus">Preparing...</span><b id="replayPercent">0%</b></div><div class="progress-track"><div id="replayBar"></div></div></div></article>
+    </section>
+
+    <section id="alertsView" class="view"><article class="panel"><div class="panel-header"><div><p class="eyebrow">INCIDENT QUEUE</p><h2>Detection Alerts</h2></div><button id="refreshAlerts" class="secondary-button">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Status</th><th>Confidence</th><th>Severity</th></tr></thead><tbody id="allAlerts"><tr><td colspan="4" class="empty-row">No alerts detected</td></tr></tbody></table></div></article></section>
+
+    <section id="modelView" class="view"><div class="model-layout"><article class="panel"><p class="eyebrow">ENSEMBLE ARCHITECTURE</p><h2>Hybrid Detection Model</h2><div class="architecture"><div class="model-node"><span>RF</span><div><strong>Random Forest</strong><small>Supervised attack patterns</small></div></div><div class="fusion">+</div><div class="model-node"><span>IF</span><div><strong>Isolation Forest</strong><small>Unknown anomaly patterns</small></div></div><div class="fusion">=</div><div class="model-node output"><span>Σ</span><div><strong>Weighted Ensemble</strong><small>Final risk probability</small></div></div></div></article><article class="panel metrics-panel"><p class="eyebrow">PROTOTYPE VALIDATION</p><h2>Evaluation Metrics</h2><div id="metricRows"></div><p class="prototype-note">Synthetic data only — benchmark and live validation remain required.</p></article></div></section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
